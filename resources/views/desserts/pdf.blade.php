@@ -15,7 +15,7 @@ th{background:#eee}
 @forelse($desserts as $d)
 <tr>
 <td>{{ $loop->iteration }}</td><td>{{ $d->id_dessert }}</td>
-<td>@if($d->gambar && file_exists(public_path('storage/'.$d->gambar)))<img src="{{ public_path('storage/'.$d->gambar) }}" width="45">@else - @endif</td>
+<td>@if($d->gambar_path)<img src="{{ $d->gambar_path }}" width="45">@else - @endif</td>
 <td>{{ $d->nama_dessert }}</td><td>{{ $d->komposisi }}</td>
 <td>Rp {{ number_format($d->harga,0,',','.') }}</td><td>{{ $d->kategori }}</td>
 </tr>

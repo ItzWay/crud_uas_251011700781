@@ -13,7 +13,22 @@ class Dessert extends Model
 
     public function getGambarUrlAttribute(): ?string
     {
-        return $this->gambar ? asset('storage/' . $this->gambar) : null;
+        if (!$this->gambar) return null;
+        $path = ltrim($this->gambar, '/');
+        if (is_file(public_path('images/' . $path))) {
+            return '/images/' . $path;
+        }
+        return '/storage/' . $path;
+    }
+
+    public function getGambarPathAttribute(): ?string
+    {
+        if (!$this->gambar) return null;
+        $path = ltrim($this->gambar, '/');
+        foreach ([storage_path('app/public/' . $path), public_path('images/' . $path), public_path('storage/' . $path)] as $candidate) {
+            if (is_file($candidate)) return $candidate;
+        }
+        return null;
     }
 
     /**

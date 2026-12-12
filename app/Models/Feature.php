@@ -18,6 +18,11 @@ class Feature extends Model
 
     public function getGambarUrlAttribute(): ?string
     {
-        return $this->gambar ? asset('storage/' . $this->gambar) : null;
+        if (!$this->gambar) return null;
+        $path = ltrim($this->gambar, '/');
+        if (is_file(public_path('images/' . $path))) {
+            return '/images/' . $path;
+        }
+        return '/storage/' . $path;
     }
 }
