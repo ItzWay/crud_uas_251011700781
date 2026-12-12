@@ -1,11 +1,14 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\HasGambar;
 use Illuminate\Database\Eloquent\Model;
 
 class Feature extends Model
 {
-    protected $fillable = ['judul', 'deskripsi', 'gambar', 'ikon', 'warna', 'urutan'];
+    use HasGambar;
+
+    protected $fillable = ['judul', 'deskripsi', 'gambar', 'gambar_data', 'ikon', 'warna', 'urutan'];
 
     public const WARNA = ['mangga' => 'Mangga (oranye)', 'mint' => 'Mint (hijau)', 'pink' => 'Pink', 'lilac' => 'Lilac (ungu muda)'];
 
@@ -16,13 +19,8 @@ class Feature extends Model
         'bi-cake2' => 'Kue', 'bi-patch-check' => 'Terpercaya', 'bi-leaf' => 'Alami',
     ];
 
-    public function getGambarUrlAttribute(): ?string
+    protected function mediaType(): string
     {
-        if (!$this->gambar) return null;
-        $path = ltrim($this->gambar, '/');
-        if (is_file(public_path('images/' . $path))) {
-            return '/images/' . $path;
-        }
-        return '/storage/' . $path;
+        return 'feature';
     }
 }

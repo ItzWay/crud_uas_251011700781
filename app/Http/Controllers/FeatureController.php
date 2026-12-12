@@ -3,7 +3,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Feature;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class FeatureController extends Controller
@@ -45,7 +44,9 @@ class FeatureController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->rules(), $this->messages());
-        if ($request->hasFile('gambar')) $data['gambar'] = $request->file('gambar')->store('features', 'public');
+        if ($request->hasFile('gambar')) {
+            $data = array_merge($data, Feature::processUpload($request->file('gambar'), 'features', 'features'));
+        }
         Feature::create($data);
         return redirect()->route('features.index')->with('success', 'Keunggulan berhasil ditambahkan.');
     }
@@ -59,8 +60,7 @@ class FeatureController extends Controller
     {
         $data = $request->validate($this->rules(), $this->messages());
         if ($request->hasFile('gambar')) {
-            if ($feature->gambar) Storage::disk('public')->delete($feature->gambar);
-            $data['gambar'] = $request->file('gambar')->store('features', 'public');
+            $data = array_merge($data, Feature::processUpload($request->file('gambar'), 'features', 'features', $feature->gambar));
         } else {
             unset($data['gambar']);
         }
@@ -70,7 +70,7 @@ class FeatureController extends Controller
 
     public function destroy(Feature $feature)
     {
-        if ($feature->gambar) Storage::disk('public')->delete($feature->gambar);
+        Feature::deleteStoredFile($feature->gambar);
         $feature->delete();
         return redirect()->route('features.index')->with('success', 'Keunggulan berhasil dihapus.');
     }

@@ -1,34 +1,22 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\HasGambar;
 use Illuminate\Database\Eloquent\Model;
 
 class Dessert extends Model
 {
+    use HasGambar;
+
     protected $table = 'desserts';
     protected $primaryKey = 'id_dessert';
-    protected $fillable = ['gambar', 'nama_dessert', 'komposisi', 'harga', 'kategori'];
+    protected $fillable = ['gambar', 'gambar_data', 'nama_dessert', 'komposisi', 'harga', 'kategori'];
 
     public const KATEGORI = ['Cake', 'Pastry', 'Ice Cream', 'Pudding', 'Cookies'];
 
-    public function getGambarUrlAttribute(): ?string
+    protected function mediaType(): string
     {
-        if (!$this->gambar) return null;
-        $path = ltrim($this->gambar, '/');
-        if (is_file(public_path('images/' . $path))) {
-            return '/images/' . $path;
-        }
-        return '/storage/' . $path;
-    }
-
-    public function getGambarPathAttribute(): ?string
-    {
-        if (!$this->gambar) return null;
-        $path = ltrim($this->gambar, '/');
-        foreach ([storage_path('app/public/' . $path), public_path('images/' . $path), public_path('storage/' . $path)] as $candidate) {
-            if (is_file($candidate)) return $candidate;
-        }
-        return null;
+        return 'dessert';
     }
 
     /**

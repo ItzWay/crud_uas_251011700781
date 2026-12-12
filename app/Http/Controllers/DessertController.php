@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 use App\Models\Dessert;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class DessertController extends Controller
@@ -46,7 +45,7 @@ class DessertController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->rules(), $this->messages());
-        $data['gambar'] = $request->file('gambar')->store('desserts', 'public');
+        $data = array_merge($data, Dessert::processUpload($request->file('gambar'), 'desserts', 'desserts'));
         Dessert::create($data);
         return redirect()->route('desserts.index')->with('success', 'Data dessert berhasil ditambahkan.');
     }
@@ -60,8 +59,7 @@ class DessertController extends Controller
     {
         $data = $request->validate($this->rules(true), $this->messages());
         if ($request->hasFile('gambar')) {
-            if ($dessert->gambar) Storage::disk('public')->delete($dessert->gambar);
-            $data['gambar'] = $request->file('gambar')->store('desserts', 'public');
+            $data = array_merge($data, Dessert::processUpload($request->file('gambar'), 'desserts', 'desserts', $dessert->gambar));
         } else {
             unset($data['gambar']);
         }
@@ -71,7 +69,7 @@ class DessertController extends Controller
 
     public function destroy(Dessert $dessert)
     {
-        if ($dessert->gambar) Storage::disk('public')->delete($dessert->gambar);
+        Dessert::deleteStoredFile($dessert->gambar);
         $dessert->delete();
         return redirect()->route('desserts.index')->with('success', 'Data dessert berhasil dihapus.');
     }
